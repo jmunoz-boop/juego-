@@ -1,0 +1,26 @@
+{
+  "name": "space-invaders-android",
+  "version": "1.0.0",
+  "description": "Space Invaders game for Android APK",
+  "main": "index.html",
+  "scripts": {
+    "start": "http-server -p 8080",
+    "build": "node build.js",
+    "generate-icons": "node generate-icons.js",
+    "apk": "npm run build && npm run generate-apk"
+  },
+  "keywords": [
+    "game",
+    "space-invaders",
+    "pwa",
+    "android",
+    "apk"
+  ],
+  "author": "Your Name",
+  "license": "MIT",
+  "devDependencies": {
+    "http-server": "^14.1.1",
+    "pwa-asset-generator": "^6.2.0",
+    "sharp": "^0.32.0"
+  }
+}

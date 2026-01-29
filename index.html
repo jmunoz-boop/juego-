@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Space Invaders</title>
+    
+    <!-- PWA Configuration -->
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#00ffcc">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="Space Invaders">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Space Invaders">
+    
+    <!-- Icons for PWA -->
+    <link rel="icon" type="image/png" href="icons/icon-72x72.png" sizes="72x72">
+    <link rel="icon" type="image/png" href="icons/icon-96x96.png" sizes="96x96">
+    <link rel="icon" type="image/png" href="icons/icon-128x128.png" sizes="128x128">
+    <link rel="icon" type="image/png" href="icons/icon-144x144.png" sizes="144x144">
+    <link rel="icon" type="image/png" href="icons/icon-152x152.png" sizes="152x152">
+    <link rel="icon" type="image/png" href="icons/icon-192x192.png" sizes="192x192">
+    <link rel="icon" type="image/png" href="icons/icon-384x384.png" sizes="384x384">
+    <link rel="icon" type="image/png" href="icons/icon-512x512.png" sizes="512x512">
+    
+    <!-- Apple Touch Icons -->
+    <link rel="apple-touch-icon" href="icons/icon-152x152.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180x180.png">
+    <link rel="apple-touch-icon" sizes="167x167" href="icons/icon-167x167.png">
+    
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Prevent pull-to-refresh and overscroll */
+        body {
+            overscroll-behavior: none;
+            -webkit-overflow-scrolling: touch;
+            overflow: hidden;
+        }
+        
+        /* Touch Controls */
+        .touch-controls {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            z-index: 1000;
+            pointer-events: none;
+        }
+        
+        .mobile-only {
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .touch-controls {
+                display: flex;
+            }
+            .mobile-only {
+                display: block;
+            }
+        }
+        
+        /* Install Button */
+        #installButton {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4CAF50, #2E7D32);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-family: 'Orbitron', sans-serif;
+            font-weight: bold;
+            cursor: pointer;
+            z-index: 10000;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            display: none;
+        }
+        
+        #installButton.show {
+            display: block;
+        }
+    </style>
+</head>
+<body>
+    <!-- Install Button -->
+    <button id="installButton" class="mobile-only">
+        📲 INSTALAR APP
+    </button>
+    
+    <!-- Game Container -->
+    <div class="game-container">
+        <canvas id="gameCanvas"></canvas>
+        
+        <!-- Game HUD -->
+        <div class="hud-overlay">
+            <div class="hud-left">
+                <div class="game-title">🚀 SPACE INVADERS</div>
+                <div class="hud-item">
+                    <span class="hud-label">TIEMPO:</span>
+                    <span id="timeDisplay" class="hud-value">00:00</span>
+                </div>
+            </div>
+            
+            <div class="hud-center">
+                <div class="level-display">NIVEL <span id="levelDisplay">1</span></div>
+                <div class="score-display">PUNTUACIÓN: <span id="scoreDisplay">0</span></div>
+            </div>
+            
+            <div class="hud-right">
+                <div class="lives-display">
+                    <span class="hud-label">VIDAS:</span>
+                    <div id="livesContainer" class="hearts-container"></div>
+                </div>
+                <div class="hud-item">
+                    <span class="hud-label">RÉCORD:</span>
+                    <span id="highScoreDisplay" class="hud-value">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Screens -->
+        <div id="menuScreen" class="screen">
+            <h1>SPACE INVADERS</h1>
+            <div class="menu-content">
+                <h2>👾 ¡DESTRUYE A LOS INVASORES! 👾</h2>
+                
+                <div class="features">
+                    <div class="feature">🚀 5 niveles épicos</div>
+                    <div class="feature">💥 Power-ups especiales</div>
+                    <div class="feature">💖 Vidas acumulables</div>
+                    <div class="feature">🎯 Enemigos inteligentes</div>
+                    <div class="feature">✨ Sistema de récords</div>
+                </div>
+                
+                <button id="startButton" class="btn-start">
+                    🎮 INICIAR JUEGO
+                </button>
+                
+                <div class="controls-info">
+                    <h3>CONTROLES:</h3>
+                    <div class="control-item">
+                        <span class="key">←↑↓→</span>
+                        <span>Movimiento</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="key">X</span>
+                        <span>Disparar</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="key">P</span>
+                        <span>Pausa</span>
+                    </div>
+                    <div class="control-item">
+                        <span class="key">R</span>
+                        <span>Reiniciar</span>
+                    </div>
+                    <div class="control-item mobile-only">
+                        <span class="key">BOTONES TÁCTILES</span>
+                        <span>Para móvil</span>
+                    </div>
+                </div>
+                
+                <div class="record-info">
+                    🏆 RÉCORD ACTUAL: <span id="menuHighScore">0</span>
+                </div>
+            </div>
+        </div>
+        
+        <div id="pauseScreen" class="screen hidden">
+            <h1>⏸️ PAUSA</h1>
+            <button id="resumeButton" class="btn-resume">
+                ▶ CONTINUAR
+            </button>
+            <button id="menuButton" class="btn-menu">
+                🏠 MENÚ
+            </button>
+        </div>
+        
+        <div id="gameOverScreen" class="screen hidden">
+            <h1>💀 GAME OVER</h1>
+            <div class="game-over-stats">
+                <div class="stat">PUNTUACIÓN: <span id="finalScore">0</span></div>
+                <div class="stat">NIVEL: <span id="finalLevel">1</span></div>
+                <div class="stat">TIEMPO: <span id="finalTime">00:00</span></div>
+                <div class="stat">ENEMIGOS: <span id="finalEnemies">0</span></div>
+            </div>
+            
+            <div id="newRecord" class="new-record hidden">
+                🎉 ¡NUEVO RÉCORD! 🎉
+            </div>
+            
+            <button id="playAgainButton" class="btn-play-again">
+                🎮 JUGAR DE NUEVO
+            </button>
+            <button id="mainMenuButton" class="btn-menu">
+                🏠 MENÚ PRINCIPAL
+            </button>
+        </div>
+    </div>
+    
+    <!-- Touch Controls (only for mobile) -->
+    <div class="touch-controls">
+        <div class="dpad">
+            <div class="dpad-row">
+                <div></div>
+                <button id="touchUp" class="touch-btn up">↑</button>
+                <div></div>
+            </div>
+            <div class="dpad-row">
+                <button id="touchLeft" class="touch-btn left">←</button>
+                <button id="touchDown" class="touch-btn down">↓</button>
+                <button id="touchRight" class="touch-btn right">→</button>
+            </div>
+        </div>
+        
+        <div class="action-buttons">
+            <button id="touchShoot" class="touch-btn shoot">DISPARAR</button>
+            <button id="touchPause" class="touch-btn pause">P</button>
+        </div>
+    </div>
+    
+    <!-- Scripts -->
+    <script src="game.js"></script>
+    <script src="pwa-install.js"></script>
+</body>
+</html>
